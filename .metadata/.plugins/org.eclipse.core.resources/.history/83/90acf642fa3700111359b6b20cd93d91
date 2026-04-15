@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<configuration-properties file="config-dev.yaml"/>
+	<flow name="get-orders-exp-flow" doc:id="408b9771-f8b1-45aa-8430-fc3afb4d170d" >
+		<http:listener doc:name="Listener" doc:id="9539334f-079b-4e51-ab5a-d78b5af323f6" path="/orders" config-ref="HTTP_Listener_config"/>
+		<!-- Validate Token Exists -->
+		<flow-ref doc:name="Flow Reference" doc:id="80a6f0b5-4834-430c-95ba-4e4f943bfb52" name="jwt-validation" />
+		<http:request doc:name="Request" doc:id="67bb6967-f6ca-4dd8-ac4a-404c19449b46" url="${http.Url}/process/orders" />
+		<set-payload value="#[payload]" doc:name="Set Payload" doc:id="586ff655-5b5b-4a8f-904d-32a36d1e2eb4" />	
+		
+	</flow>
+	<flow name="create-order-exp-flow" doc:id="5c0133f7-a1fa-47ec-ba5a-f8a7ba398999" >
+		<http:listener doc:name="Listener" doc:id="391591c2-c166-4494-9405-16b482ffe7f1" config-ref="HTTP_Listener_config" path="/order/create"/>
+		<flow-ref doc:name="Flow Reference" doc:id="a6f92ae2-3456-4999-99bb-d2b9c09e0bef" name="jwt-validation"/>
+		<http:request doc:name="Request" doc:id="b230fce2-75b5-47e3-89e2-3a3ad1553005" method="POST" url="${http.Url}/process/orders/create"/>
+		
+	</flow>
+	<flow name="export-orders-csv-flow" doc:id="b1e97f61-3b37-4f66-a20d-092b2321c979" >
+		<http:listener doc:name="Listener" doc:id="9a7526fb-a62b-4029-bce1-2ac708af2dbe" config-ref="HTTP_Listener_config" path="/orders/export"/>
+		<flow-ref doc:name="Flow Reference" doc:id="50550777-04c7-4bdb-ad42-06e67eda0480" name="jwt-validation"/>
+		<set-variable value="#[attributes.queryParams.fileName default 'orders.csv']" doc:name="fileName" doc:id="2a375238-e0a1-4467-bbe3-ed5fc960c3cf" variableName="fileName"/>
+		<set-variable value="#['output/' ++ vars.fileName]" doc:name="filePath" doc:id="7c14fa39-c36d-494e-b67c-3407041b27d2" variableName="filePath"/>
+		<http:request doc:name="Request" doc:id="e9bc3037-009d-4a30-9af3-b1116c6f6c60" url="${http.Url}/process/orders/export" >
+			<http:query-params ><![CDATA[#[output application/java
+---
+{
+	"Key" : "Value"
+}]]]></http:query-params>
+		</http:request>
+		<set-payload value="#[payload]" doc:name="Set Payload" doc:id="3ed746af-7abd-4af9-86df-a5c185f80fd3" />
+	</flow>
+	<flow name="read-orders-csv-flow" doc:id="3e424272-9b61-4cb0-8d08-099faca1b4e0" >
+		<http:listener doc:name="Listener" doc:id="119df3d2-dd94-4c13-94e9-82e61f53442a" config-ref="HTTP_Listener_config" path="orders/from-csv"/>
+		<flow-ref doc:name="Flow Reference" doc:id="0073acb1-888e-47e4-aef2-036da220ec61" name="jwt-validation"/>
+		<http:request doc:name="Request" doc:id="a465fef5-592d-41cc-8ee2-cf2f01a3f235" url="${http.Url}/process/orders/from-csv"/>
+		<ee:transform doc:name="Transform Message" doc:id="6110c4a1-d383-4fac-9eff-67dd4b21e55a" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+{
+	"data" :payload
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>

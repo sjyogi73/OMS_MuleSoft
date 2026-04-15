@@ -1,0 +1,3 @@
+process.host=localhost
+process.port=8081
+process.base=/process

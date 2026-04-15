@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<types:mule xmlns:types="http://www.mulesoft.org/schema/mule/types">
+  <types:catalog>
+    <types:type name="aa" format="csv">
+      <types:shape format="weave" example="examples/orders.csv"><![CDATA[%dw 2.0
+
+type aa = Array<{|  orderId: String,   customerName: String,   productName: String,   quantity: String,   amount: String|}> {"header": "true",
+"separator": ",",
+"headerLineNumber": "0",
+"isQuotedString": "false"}
+
+]]></types:shape>
+      <types:properties>
+        <types:property name="headerLineNumber" value="0"/>
+        <types:property name="header" value="true"/>
+        <types:property name="isQuotedString" value="false"/>
+        <types:property name="separator" value=","/>
+      </types:properties>
+    </types:type>
+  </types:catalog>
+</types:mule>

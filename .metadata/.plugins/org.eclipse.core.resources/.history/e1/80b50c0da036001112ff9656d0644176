@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+	<flow name="user-system-apiFlow1" doc:id="676ab407-baf1-4bdd-a53b-be1377ee7b43" >
+		<db:select doc:name="Select" doc:id="13ba043e-a763-4767-a94a-f80949445713" config-ref="dbConfig">
+			<db:sql ><![CDATA[SELECT * FROM Users]]></db:sql>
+		</db:select>
+	</flow>
+	<flow name="user-system-apiFlow" doc:id="50931c61-b941-4518-8c53-aaa42f2e6b35" >
+		<http:listener doc:name="Listener" doc:id="a27d76d9-273c-4087-8b7d-418fa7c0e7bb" config-ref="HTTP_Listener_config" path="/users"/>
+		<logger level="INFO" doc:name="Logger" doc:id="d4b8aa5d-7420-4f2b-902a-5e525600d060" message="Fetching users from DB"/>
+	</flow>
+</mule>

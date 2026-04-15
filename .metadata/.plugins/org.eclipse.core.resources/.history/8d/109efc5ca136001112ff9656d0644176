@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<domain:mule-domain
+xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	        xmlns:http="http://www.mulesoft.org/schema/mule/http"
+        xmlns="http://www.mulesoft.org/schema/mule/core"
+        xmlns:domain="http://www.mulesoft.org/schema/mule/ee/domain"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+               http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+               http://www.mulesoft.org/schema/mule/ee/domain http://www.mulesoft.org/schema/mule/ee/domain/current/mule-domain-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+	<configuration-properties file="config-${mule.env}.yaml"/>
+	
+    <!-- configure here resource to be shared within the domain -->
+	<http:listener-config name="HTTP_Listener_config" doc:name="Global HTTP Config" doc:id="a4572985-1b45-4a30-8f73-9ba4c91e629c">
+    	<http:listener-connection host="${http.host}" port="${http.port}" />
+	</http:listener-config>
+	
+	
+	<db:config name="dbConfig" doc:name="MSSQL Config">
+
+    <db:mssql-connection 
+        host="${db.host}"
+        port="${db.port}"
+        instanceName="${db.instance}"
+        user="${db.user}"
+        password="${db.password}"
+        database="${db.name}"
+        encrypt="false"/>
+
+	</db:config>
+
+
+</domain:mule-domain>

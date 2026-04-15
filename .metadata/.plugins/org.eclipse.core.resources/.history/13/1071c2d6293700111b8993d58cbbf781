@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="auth-process-apiFlow" doc:id="7bff8cd0-7d24-424b-a5d3-fd55ed869e34" >
+		<http:listener doc:name="Listener" doc:id="e8634bcb-54eb-41dc-961b-75307e1e34cd" path="/auth/login" config-ref="HTTP_Listener_config"/>
+		<logger level="INFO" doc:name="Logger" doc:id="5aee80b3-b8f8-4eab-aa84-48f3469fab1f" message="Processing login..."/>
+		<http:request doc:name="Request" doc:id="7000b14f-8a31-49f1-844c-af246bd026ba" method="POST" url="http://localhost:8081/users/login"/>
+		<set-variable value='#[%dw 2.0&#10;import * from dw::Crypto&#10;import * from dw::core::Binaries&#10;output application/java&#10;&#10;var secret = "mySecret"&#10;&#10;var header = {&#10;    alg: "HS256",&#10;    typ: "JWT"&#10;}&#10;&#10;var payloadData = {&#10;    sub: (payload.userId default 0) as String,&#10;    username: payload.username default "user",&#10;    iat: now() as Number,&#10;    exp: (now() as Number) + 3600&#10;}&#10;&#10;fun base64Url(data) =&#10;    (toBase64(write(data, "application/json")))&#10;    replace "+" with "-"&#10;    replace "/" with "_"&#10;    replace "=" with ""&#10;&#10;var encodedHeader = base64Url(header)&#10;var encodedPayload = base64Url(payloadData)&#10;&#10;var signatureInput = encodedHeader ++ "." ++ encodedPayload&#10;&#10;var signature =&#10;    base64Url(&#10;        HMACWith(signatureInput, secret, "HmacSHA256")&#10;    )&#10;&#10;---&#10;encodedHeader ++ "." ++ encodedPayload ++ "." ++ signature]' doc:name="Set Variable" doc:id="644ae788-e99d-47c5-adf2-5c14b021ba7d" variableName="token"/>
+		<ee:transform doc:name="Transform Message" doc:id="32ddce0a-4a7f-49e5-89f1-1b5a18292701" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: "SUCCESS",
+	token: vars.token,
+	user: payload
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>

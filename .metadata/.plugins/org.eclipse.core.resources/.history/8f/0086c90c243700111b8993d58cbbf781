@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="get-orders-db-flow" doc:id="e4999c07-1a33-4be7-8466-bb7c078e974a" >
+		<http:listener doc:name="Listener" doc:id="f0f4506c-ae4b-4d70-b566-16f29af13550" path="/orders/db" config-ref="HTTP_Listener_config"/>
+		
+		<!-- DB SELECT -->
+	
+		<!-- Validate -->
+		<db:select doc:name="Select" doc:id="12ef34fc-fa3b-4e4b-94c3-a55d1291dad2" config-ref="Database_Config" maxRows="1">
+			<db:sql ><![CDATA[SELECT 
+                o.OrderId AS orderId,
+                c.name AS customerName,
+                p.name AS productName,
+                oi.quantity,
+                pay.amount
+            FROM Orders o
+            JOIN Customers c ON o.customerId = c.CustomerID
+            JOIN OrderItems oi ON o.OrderId = oi.orderId
+            JOIN Products p ON oi.productId = p.ProductID
+            LEFT JOIN Payments pay ON o.OrderId = pay.orderId]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	username: payload.username,
+    password: payload.password
+}]]]></db:input-parameters>
+		</db:select>
+		<choice>
+        <when expression="#[sizeOf(payload) > 0]">
+				<ee:transform doc:name="Transform Message" doc:id="3c195b03-89dd-404b-a694-67a94199c824" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    userId: payload[0].userid,
+    message: "Login successful"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+        
+</when>
+        <otherwise>
+            <raise-error type="USER:INVALID_CREDENTIALS"/>
+        </otherwise>
+    </choice>
+	</flow>
+</mule>

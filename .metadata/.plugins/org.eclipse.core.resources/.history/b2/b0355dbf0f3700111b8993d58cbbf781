@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="user" doc:id="e4999c07-1a33-4be7-8466-bb7c078e974a" >
+		<http:listener doc:name="Listener" doc:id="f0f4506c-ae4b-4d70-b566-16f29af13550" path="/users/login" config-ref="HTTP_Listener_config"/>
+		<logger level="INFO" doc:name="Logger" doc:id="ce0d5112-b904-47ee-af30-cb3debeb1811" category="User login request received"/>
+		
+		<!-- DB SELECT -->
+	
+		<!-- Validate -->
+		<db:select doc:name="Select" doc:id="12ef34fc-fa3b-4e4b-94c3-a55d1291dad2" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT userid, username FROM Users WHERE username = :username AND PasswordHash = :password]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	username: payload.username,
+    password: payload.password
+}]]]></db:input-parameters>
+		</db:select>
+		<choice>
+        <when expression="#[sizeOf(payload) > 0]">
+				<ee:transform doc:name="Transform Message" doc:id="275589ae-4119-45fb-82d7-4a55e7a74b83" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    userId: payload[0].id default payload[0].user_id default payload[0].USER_ID,
+    message: "Login successful"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+        
+</when>
+        <otherwise>
+            <raise-error type="USER:INVALID_CREDENTIALS"/>
+        </otherwise>
+    </choice>
+	</flow>
+</mule>

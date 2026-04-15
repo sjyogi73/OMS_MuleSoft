@@ -1,0 +1,13 @@
+env: "DEV"
+
+http:
+  host: "0.0.0.0"
+  port: "8081"
+  basePath: "/api"
+
+db:
+  host: 127.0.0.1
+  user: sa
+  password: admin123
+  name: OrderManagement
+  port: 1433

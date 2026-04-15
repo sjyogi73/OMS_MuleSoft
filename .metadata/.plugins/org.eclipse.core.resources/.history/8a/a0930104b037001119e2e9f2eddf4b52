@@ -1,0 +1,3 @@
+api.host=api.example.com
+api.port=443
+api.base.path=/v1

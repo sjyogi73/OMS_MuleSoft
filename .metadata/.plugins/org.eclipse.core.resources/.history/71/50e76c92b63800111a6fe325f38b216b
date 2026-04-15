@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:file="http://www.mulesoft.org/schema/mule/file" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd">
+	<configuration-properties file="config-dev.yaml"/>
+	<global-property doc:name="Global Property" doc:id="cab0c360-9c96-413c-b6bd-9efeff094c88" name="Content-Type" value="application/json" />
+	<file:config name="File_Config" doc:name="File Config" doc:id="3a289ec5-aefb-499d-8f26-efcab846bdce" >
+		<file:connection workingDir="/" />
+	</file:config>
+	<flow name="get-orders-process-flow" doc:id="7bff8cd0-7d24-424b-a5d3-fd55ed869e34" >
+		<http:listener doc:name="Listener" doc:id="e8634bcb-54eb-41dc-961b-75307e1e34cd" path="/process/orders" config-ref="HTTP_Listener_config"/>
+		<logger level="INFO" doc:name="Logger" doc:id="5aee80b3-b8f8-4eab-aa84-48f3469fab1f" message="Processing login..."/>
+		<http:request doc:name="Request" doc:id="7000b14f-8a31-49f1-844c-af246bd026ba" url="${http.Url}/system/orders"/>
+		<ee:transform doc:name="Transform Message" doc:id="32ddce0a-4a7f-49e5-89f1-1b5a18292701" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	data: payload
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="read-orders-csv-flow" doc:id="501bfe96-802a-4210-b6da-81ad02a1ce54" >
+		<http:listener doc:name="Listener" doc:id="01e57fac-61ab-4697-9489-753920051db4" config-ref="HTTP_Listener_config" path="/process/orders/from-csv" allowedMethods="POST"/>
+		<set-variable value='#[(attributes.queryParams.filePath default "") ++ "/" ++ (attributes.queryParams.fileName default "")]' doc:name="fullPath" doc:id="e4417c44-0bc2-4c1f-bb93-4bbf13b6e948" variableName="fullPath" />
+		<file:read doc:name="Read CSV File" doc:id="cbfccd63-a5a6-4455-9fc1-887430fa3b97" outputMimeType="application/csv" config-ref="File_Config" path="#[vars.fullPath]"/>
+		 <!-- Read CSV -->
+		<logger level="INFO" doc:name="Logger-pay" doc:id="9f5b2043-a42c-47d7-9291-91924803b4a7" message="#[payload]"/>
+		<set-payload value='#[%dw 2.0&#10;output application/json&#10;var rows = &#10;    if (payload is Array) &#10;        payload&#10;    else &#10;        read(payload as String, "application/csv")&#10;---&#10;(rows&#10;    filter (row) -&gt; &#10;        !isEmpty(row.orderId default "") and&#10;        !isEmpty(row.productName default "") and&#10;        !isEmpty(row.amount default "")&#10;)&#10;groupBy $.orderId&#10;pluck ((orders, orderId) -&gt; {&#10;    orderId: (orderId default "0") as Number,&#10;    customerName: orders[0].customerName default "Unknown",&#10;    totalItems: sizeOf(orders),&#10;    items: orders map (item) -&gt; {&#10;        productName: item.productName,&#10;        quantity: (item.quantity default 0) as Number,&#10;        amount: (item.amount default 0) as Number&#10;    }&#10;})&#10;orderBy $.orderId]' doc:name="Set Payload" doc:id="f29b2567-b0fb-41f9-97d4-780f853c4fa6" mimeType="application/csv"/>
+	</flow>
+	<flow name="create-order-process-flow" doc:id="9830a906-9aef-40a2-8d70-d78580b03235" >
+		<http:listener doc:name="Listener" doc:id="f31d729b-9402-4be1-a17c-1c9bcd44dc7e" config-ref="HTTP_Listener_config" path="/process/orders/create"/>
+		<logger level="INFO" doc:name="Logger" doc:id="132e5dea-4ef5-409e-951d-91b918ede844" message="Creating Order..."/>
+		<http:request doc:name="Request" doc:id="b38f7774-4d04-4cbc-96d2-1fd9ffb16613" method="POST" url="${http.Url}/system/orders/create"/>
+		<set-payload value="#[payload]" doc:name="Set Payload" doc:id="a9063da6-4460-49f6-a897-5421ad07d6da" />
+	</flow>
+	<flow name="get-order-by-id-process-flow" doc:id="197ca86f-df35-4559-a1c9-5aadcc2ec816" >
+		<http:listener doc:name="Listener" doc:id="9d886dff-2012-4411-86b5-1657c03a4abe" config-ref="HTTP_Listener_config" path="/process/orders0" allowedMethods="GET"/>
+		<set-variable value="#[attributes.queryParams.orderId default 0]" doc:name="orderId" doc:id="31b43806-e320-4d5f-9bf4-a1e5c4ed17da" variableName="orderId"/>
+		<http:request doc:name="Request" doc:id="15f5bbbd-b953-4cc1-94e7-c0ca3555da69" url="${http.Url}/system/orders" >
+			<http:query-params ><![CDATA[#[output application/java
+---
+{
+	orderId : vars.orderId
+}]]]></http:query-params>
+		</http:request>
+		<ee:transform doc:name="Transform Message" doc:id="ecfa064a-4fa8-4d22-b9c1-52e8be787ae8" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	data: payload
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="export-orders-csv-flow" doc:id="84da7b00-17de-4261-954f-a93b47543093" >
+		<http:listener doc:name="Listener" doc:id="03668dc5-4ab1-4f09-91c1-c0d34210fbb6" config-ref="HTTP_Listener_config" path="/process/orders/export"/>
+		<set-variable value="#[attributes.queryParams.filePath]" doc:name="filePath" doc:id="c40785df-d8d1-4864-900a-e798db0b5536" variableName="filePath"/>
+		<set-variable value="#[attributes.queryParams.fileName]" doc:name="fileName" doc:id="5d1cfd81-ef53-4c2d-b15b-96682d96f8d4" variableName="fileName"/>
+		<set-variable value="#[vars.filePath ++ vars.fileName]" doc:name="fullPath" doc:id="4537de9b-e653-4233-ac4a-c26939d9022e" variableName="fullPath" />
+		<http:request doc:name="Request" doc:id="6cbbd9dc-e3c7-44ce-a05d-7e1f4139ecef" url="${http.Url}/system/orders" />
+		<ee:transform doc:name="Transform Message" doc:id="b0ae49d6-f4de-410b-917b-ea07bbed2061" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/csv
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<file:write doc:name="Write" doc:id="dff7e71c-de54-43b9-bff8-2b7fd3860a09" path="#[vars.fullPath]"/>
+		<set-payload value="CSV file generated successfully" doc:name="Set Payload" doc:id="cc93b9a3-4ea4-43c2-9d37-7daced2b5639" />
+	</flow>
+</mule>

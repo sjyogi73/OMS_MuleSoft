@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_408b9771_f8b1_45aa_8430_fc3afb4d170d_Output_Variables_payloadDecoded = Any
+

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<error-handler name="global-error-handler">
+
+    <!-- 🔐 AUTH ERRORS -->
+    <on-error-propagate type="AUTH:UNAUTHORIZED">
+        <set-payload>
+            %dw 2.0
+            output application/json
+            ---
+            {
+              status: "ERROR",
+              code: 401,
+              message: "Unauthorized - Token Missing"
+            }
+        </set-payload>
+        <set-property propertyName="httpStatus" value="401"/>
+    </on-error-propagate>
+
+    <on-error-propagate type="AUTH:INVALID_SIGNATURE">
+        <set-payload>
+            %dw 2.0
+            output application/json
+            ---
+            {
+              status: "ERROR",
+              code: 401,
+              message: "Invalid Token Signature"
+            }
+        </set-payload>
+        <set-property propertyName="httpStatus" value="401"/>
+    </on-error-propagate>
+
+    <on-error-propagate type="AUTH:TOKEN_EXPIRED">
+        <set-payload>
+            %dw 2.0
+            output application/json
+            ---
+            {
+              status: "ERROR",
+              code: 401,
+              message: "Token Expired"
+            }
+        </set-payload>
+        <set-property propertyName="httpStatus" value="401"/>
+    </on-error-propagate>
+
+    <!-- 🚫 FORBIDDEN -->
+    <on-error-propagate type="AUTH:FORBIDDEN">
+        <set-payload>
+            %dw 2.0
+            output application/json
+            ---
+            {
+              status: "ERROR",
+              code: 403,
+              message: "Access Denied"
+            }
+        </set-payload>
+        <set-property propertyName="httpStatus" value="403"/>
+    </on-error-propagate>
+
+    <!-- 🗄️ DB ERROR -->
+    <on-error-propagate type="DB:CONNECTIVITY">
+        <set-payload>
+            %dw 2.0
+            output application/json
+            ---
+            {
+              status: "ERROR",
+              code: 500,
+              message: "Database Connection Failed"
+            }
+        </set-payload>
+        <set-property propertyName="httpStatus" value="500"/>
+    </on-error-propagate>
+
+    <!-- ❌ DEFAULT ERROR -->
+    <on-error-propagate type="ANY">
+        <set-payload>
+            %dw 2.0
+            output application/json
+            ---
+            {
+              status: "ERROR",
+              code: 500,
+              message: error.description default "Internal Server Error"
+            }
+        </set-payload>
+        <set-property propertyName="httpStatus" value="500"/>
+    </on-error-propagate>
+
+</error-handler>
+</mule>

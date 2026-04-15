@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="login-exp-flow" doc:id="408b9771-f8b1-45aa-8430-fc3afb4d170d" >
+		<http:listener doc:name="Listener" doc:id="9539334f-079b-4e51-ab5a-d78b5af323f6" path="/login" config-ref="HTTP_Listener_config"/>
+		<http:request doc:name="Request" doc:id="c7d3f6b6-de2a-4871-b786-62da2ec67994" method="POST" url="http://localhost:8081/process/login/auth"/>
+	</flow>
+</mule>

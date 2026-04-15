@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="get-orders-exp-flow" doc:id="408b9771-f8b1-45aa-8430-fc3afb4d170d" >
+		<http:listener doc:name="Listener" doc:id="9539334f-079b-4e51-ab5a-d78b5af323f6" path="/orders" config-ref="HTTP_Listener_config"/>
+		<flow-ref doc:name="Flow Reference" doc:id="80a6f0b5-4834-430c-95ba-4e4f943bfb52" name="jwt-validation"/>
+		<http:request doc:name="Request" doc:id="67bb6967-f6ca-4dd8-ac4a-404c19449b46" url="http://localhost:8081/orders/process"/>
+		    <!-- Validate Token Exists -->
+		<set-payload value="#[payload]" doc:name="Set Payload" doc:id="586ff655-5b5b-4a8f-904d-32a36d1e2eb4" />	
+	
+</flow>
+</mule>

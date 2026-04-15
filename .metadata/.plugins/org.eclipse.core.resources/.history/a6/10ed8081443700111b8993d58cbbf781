@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<error-handler name="error-handlerError_Handler" doc:id="eae108ab-a51b-4736-9caa-38994057c2c4" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="cd625b06-c089-438a-bfdc-fe808ab376db" >
+			<set-payload value='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;  status: "ERROR",&#10;  message: error.description default "Something went wrong"&#10;}]' doc:name="Set Payload" doc:id="c8a8dee7-332c-4ad6-9fa8-419bf616851a" />
+		</on-error-propagate>
+	</error-handler>
+</mule>

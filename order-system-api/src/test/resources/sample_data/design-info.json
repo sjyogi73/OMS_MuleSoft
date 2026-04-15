@@ -1,0 +1,10 @@
+{
+  "sampleData": {
+    "a2115520-8d13-42c1-a95b-b9fd6bcb6837": {
+      "payload": "sample_data/json.json"
+    },
+    "134f633f-9773-4faa-87bd-d950a0b470ff": {
+      "payload": "sample_data/java.dwl"
+    }
+  }
+}

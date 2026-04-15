@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="user-system-apiFlow1" doc:id="746ce198-a1cb-426f-8cae-657ef913cdaa" >
+		<db:select doc:name="Select" doc:id="2d63e496-234f-4d44-b6b0-7d704f65a540" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from users]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="dfe7b94d-1393-40eb-a5ba-d3135f27ed77" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+{
+	Select
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<set-payload value="hellooo" doc:name="Set Payload" doc:id="83761583-1ce1-4396-a77d-47a43f3fcfa9" />
+	</flow>
+	<flow name="user-system-apiFlow" doc:id="4b8e31bf-aed5-4ec6-a4e3-3de645963f27" >
+		<http:listener doc:name="Listener" doc:id="877930b0-aea4-4ead-8620-de44452cbd65" config-ref="HTTP_Listener_config" path="/users"/>
+		<set-payload value="hello" doc:name="Set Payload" doc:id="4ea30dfd-8370-4271-9466-3dab164b5737" />
+	</flow>
+</mule>

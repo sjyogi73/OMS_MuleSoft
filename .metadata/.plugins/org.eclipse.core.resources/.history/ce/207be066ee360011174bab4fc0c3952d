@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<domain:mule-domain
+xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	        xmlns:http="http://www.mulesoft.org/schema/mule/http"
+        xmlns="http://www.mulesoft.org/schema/mule/core"
+        xmlns:domain="http://www.mulesoft.org/schema/mule/ee/domain"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+               http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+               http://www.mulesoft.org/schema/mule/ee/domain http://www.mulesoft.org/schema/mule/ee/domain/current/mule-domain-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+	<configuration-properties file="config-dev.yaml"/>
+	
+	<http:listener-config name="HTTP_Listener_config" doc:name="Global HTTP Config" doc:id="0a2e8883-8687-436d-8d98-649a3bf825f3">
+    	<http:listener-connection host="${http.host}" port="${http.port}" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="5222d140-d008-4c6d-b3a3-543e3ae5930d">
+    <db:mssql-connection 
+        host="127.0.0.1" 
+        user="sa" 
+        password="admin123" 
+        databaseName="OrderManagement" 
+        port="1433">
+        <db:connection-properties>
+            <db:connection-property key="encrypt" value="false"/>
+            <db:connection-property key="trustServerCertificate" value="true"/>
+        </db:connection-properties>
+    </db:mssql-connection>
+</db:config>
+
+</domain:mule-domain>

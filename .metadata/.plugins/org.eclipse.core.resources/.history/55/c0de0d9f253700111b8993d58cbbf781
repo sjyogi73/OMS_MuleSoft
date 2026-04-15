@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="jwt-validation" doc:id="408b9771-f8b1-45aa-8430-fc3afb4d170d" >
+		<http:listener doc:name="Listener" doc:id="9539334f-079b-4e51-ab5a-d78b5af323f6" path="/login" config-ref="HTTP_Listener_config"/>
+		<set-variable value="#[attributes.headers.authorization default '']" doc:name="authHeader" doc:id="f892814a-af81-4ea3-a42c-c6618905034c" variableName="authHeader"/>
+		<set-variable value="#[(vars.authHeader splitBy ' ')[1] default '']" doc:name="token" doc:id="85a874c9-7251-49df-97ad-6618f33c380a" variableName="token"/>
+		    <!-- Validate Token Exists -->
+    <choice>
+        <when expression="#[vars.token != '']">
+            <logger message="JWT Token found" level="INFO"/>
+            
+        </when>
+        <otherwise>
+            <raise-error type="AUTH:UNAUTHORIZED"/>
+        </otherwise>
+    </choice>	
+    
+      <!-- 4. Split Token -->
+    <set-variable variableName="parts" value="#[vars.token splitBy '.']" doc:name="parts"/>
+
+    <set-variable variableName="header" value="#[vars.parts[0]]" doc:name="header"/>
+    <set-variable variableName="payloadEncoded" value="#[vars.parts[1]]" doc:name="payloadEncoded"/>
+    <set-variable variableName="signature" value="#[vars.parts[2]]" doc:name="signature"/>
+     <!-- 5. Decode Payload -->
+    <set-variable variableName="payloadDecoded" doc:name="payloadDecoded" value="#[%dw 2.0]">
+        <![CDATA[
+        %dw 2.0
+        import * from dw::core::Binaries
+        output application/java
+        ---
+        read(fromBase64(vars.payloadEncoded), "application/json")
+        ]]>
+    </set-variable>
+
+    <!-- 6. Recreate Signature -->
+    <set-variable variableName="expectedSignature">
+        <![CDATA[
+        %dw 2.0
+        import * from dw::Crypto
+        import * from dw::core::Binaries
+        output application/java
+
+        var data = vars.header ++ "." ++ vars.payloadEncoded
+
+        var rawSignature = 
+            toBase64(
+                HMACWith("HmacSHA256", data, "mySecret")
+            )
+            replace "+" with "-"
+            replace "/" with "_"
+            replace "=" with ""
+
+        ---
+        rawSignature
+        ]]>
+    </set-variable>
+
+    <!-- 7. Validate Signature -->
+    <choice>
+        <when expression="#[vars.signature == vars.expectedSignature]"/>
+        <otherwise>
+            <raise-error type="AUTH:INVALID_TOKEN" description="Invalid Signature"/>
+        </otherwise>
+    </choice>
+
+    <!-- 8. Validate Expiry -->
+    <choice>
+        <when expression="#[(vars.payloadDecoded.exp as Number) > (now() as Number)]"/>
+        <otherwise>
+            <raise-error type="AUTH:TOKEN_EXPIRED" description="Token Expired"/>
+        </otherwise>
+    </choice>
+	</flow>
+</mule>

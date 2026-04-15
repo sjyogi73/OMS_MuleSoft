@@ -1,0 +1,34 @@
+orderId,customerName,productName,quantity,amount
+1,John Doe,Laptop,1,75000
+1,John Doe,Laptop,1,1500
+1,John Doe,Headphones,4,75000
+1,John Doe,Headphones,4,1500
+2,Jane Smith,Phone,1,20000
+10,John Doe,Laptop,1,53000
+11,Alice,Headphones,1,20000
+12,Bob,Phone,1,
+13,John Doe,Headphones,1,3000
+14,Jane Smith,Laptop,1,2500
+15,John Doe,Phone,1,1500
+16,Alice,Phone,1,20000
+17,Bob,Headphones,1,3000
+18,David,Laptop,1,50000
+19,Emma,Laptop,1,2500
+20,John Doe,,,
+21,Jane Smith,,,
+22,John Doe,,,
+23,John Doe,,,
+24,Jane Smith,,,
+25,John Doe,,,
+26,John Doe,,,
+27,Jane Smith,,,
+28,John Doe,,,
+1003,John Doe,,,
+1004,Jane Smith,,,
+1005,John Doe,,,
+1006,John Doe,,,
+1007,Jane Smith,,,
+1008,John Doe,,,
+1009,John Doe,,,
+1010,Jane Smith,,,
+1011,John Doe,,,
